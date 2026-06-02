@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="100%" height="100%">
+  <defs>
+    <!-- Background Gradient -->
+    <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#6366f1" />
+      <stop offset="100%" stop-color="#0ea5e9" />
+    </linearGradient>
+    
+    <!-- 3D Cube Gradients -->
+    <linearGradient id="topFace" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.25" />
+      <stop offset="100%" stop-color="#ffffff" stop-opacity="0.05" />
+    </linearGradient>
+    <linearGradient id="leftFace" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.15" />
+      <stop offset="100%" stop-color="#000000" stop-opacity="0.2" />
+    </linearGradient>
+    <linearGradient id="rightFace" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.2" />
+      <stop offset="100%" stop-color="#000000" stop-opacity="0.3" />
+    </linearGradient>
+  </defs>
+
+  <!-- Rounded App Icon Background -->
+  <rect width="512" height="512" rx="112" fill="url(#bgGrad)" />
+
+  <!-- Outer Glow Ring -->
+  <rect x="24" y="24" width="464" height="464" rx="88" fill="none" stroke="#ffffff" stroke-width="6" stroke-opacity="0.15" />
+
+  <!-- 3D Isometric Logistics Cube -->
+  <g transform="translate(256, 256)">
+    <!-- Top Face of Cube -->
+    <path d="M 0,-110 L 95,-55 L 0,0 L -95,-55 Z" fill="url(#topFace)" stroke="#ffffff" stroke-width="3" stroke-linejoin="round" />
+    
+    <!-- Left Face of Cube -->
+    <path d="M -95,-55 L 0,0 L 0,110 L -95,55 Z" fill="url(#leftFace)" stroke="#ffffff" stroke-width="3" stroke-linejoin="round" />
+    
+    <!-- Right Face of Cube -->
+    <path d="M 95,-55 L 0,0 L 0,110 L 95,55 Z" fill="url(#rightFace)" stroke="#ffffff" stroke-width="3" stroke-linejoin="round" />
+
+    <!-- inner cargo grid markings (lines representing freight forwarding details) -->
+    <line x1="0" y1="0" x2="0" y2="110" stroke="#ffffff" stroke-opacity="0.4" stroke-width="2" />
+    <line x1="0" y1="0" x2="-95" y2="-55" stroke="#ffffff" stroke-opacity="0.4" stroke-width="2" />
+    <line x1="0" y1="0" x2="95" y2="-55" stroke="#ffffff" stroke-opacity="0.4" stroke-width="2" />
+
+    <!-- Floating Arrow Wrapping the Cube (Freight Movement Symbol) -->
+    <path d="M -130,20 Q -150,-60 -50,-100" fill="none" stroke="#ffffff" stroke-width="8" stroke-linecap="round" stroke-opacity="0.8" />
+    <path d="M -50,-100 L -75,-105 M -50,-100 L -60,-75" fill="none" stroke="#ffffff" stroke-width="8" stroke-linecap="round" stroke-opacity="0.8" />
+    
+    <path d="M 130,-20 Q 150,60 50,100" fill="none" stroke="#ffffff" stroke-width="8" stroke-linecap="round" stroke-opacity="0.8" />
+    <path d="M 50,100 L 75,105 M 50,100 L 60,75" fill="none" stroke="#ffffff" stroke-width="8" stroke-linecap="round" stroke-opacity="0.8" />
+  </g>
+</svg>

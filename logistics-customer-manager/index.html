@@ -1,0 +1,1068 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Logistics Freight Forwarding Customer Management & Follow-up CRM Control Center. Manage importers, exporters, trade routes, quotes, and schedules.">
+  <meta name="theme-color" content="#6366f1">
+  
+  <title>Prince's CRM - Logistics CRM</title>
+
+  <!-- PWA Manifest Link -->
+  <link rel="manifest" href="manifest.json">
+  <link rel="apple-touch-icon" href="icon.svg">
+  <link rel="icon" type="image/svg+xml" href="icon.svg">
+  
+  <!-- FontAwesome Icons CDN -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  
+  <!-- Chart.js CDN for Analytics Dashboard -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  
+  <!-- Premium Custom Styling Sheets -->
+  <link rel="stylesheet" href="styles/main.css">
+</head>
+<body>
+
+  <!-- Toast Notification Wrapper -->
+  <div class="toast-container" id="toast-wrapper"></div>
+
+  <div class="app-container">
+    
+    <!-- ==========================================================================
+         SIDEBAR NAVIGATION PANEL
+         ========================================================================== -->
+    <aside class="sidebar">
+      <div class="logo-container">
+        <div class="logo-icon">
+          <i class="fas fa-cubes"></i>
+        </div>
+        <div class="logo-text">
+          <h2>PRINCE'S CRM</h2>
+          <span>Freight Logistics</span>
+        </div>
+      </div>
+      
+      <nav class="nav-menu">
+        <li class="nav-item active" id="nav-dash">
+          <a onclick="App.switchTab('tab-dashboard')" id="nav-btn-dash">
+            <i class="fas fa-chart-line"></i>
+            <span>Control Panel</span>
+          </a>
+        </li>
+        <li class="nav-item" id="nav-cust">
+          <a onclick="App.switchTab('tab-customers')" id="nav-btn-cust">
+            <i class="fas fa-users"></i>
+            <span>Clients Directory</span>
+          </a>
+        </li>
+        <li class="nav-item" id="nav-follow">
+          <a onclick="App.switchTab('tab-followups')" id="nav-btn-follow">
+            <i class="fas fa-calendar-alt"></i>
+            <span>Agenda Follow-ups</span>
+          </a>
+        </li>
+        <li class="nav-item" id="nav-quotes">
+          <a onclick="App.switchTab('tab-quotes')" id="nav-btn-quotes">
+            <i class="fas fa-calculator"></i>
+            <span>Quotes & Pricing</span>
+          </a>
+        </li>
+        <li class="nav-item" id="nav-users" style="display: none;">
+          <a onclick="App.switchTab('tab-users')" id="nav-btn-users">
+            <i class="fas fa-user-shield"></i>
+            <span>Users Admin</span>
+          </a>
+        </li>
+      </nav>
+
+      <div class="sidebar-footer">
+        <button class="theme-toggle-btn" onclick="App.toggleTheme()" id="theme-toggle-btn" style="margin-bottom: 12px;">
+          <i class="fas fa-sun" id="theme-toggle-icon"></i>
+          <span id="theme-toggle-text">Light Mode</span>
+        </button>
+        <button class="theme-toggle-btn" onclick="App.logout()" id="logout-btn" style="margin-bottom: 12px; background: rgba(99, 102, 241, 0.08); border-color: rgba(99, 102, 241, 0.2); color: var(--primary);">
+          <i class="fas fa-sign-out-alt"></i>
+          <span>Logout Session</span>
+        </button>
+        <button class="theme-toggle-btn" onclick="App.factoryReset()" id="reset-db-btn" style="background: rgba(239, 68, 68, 0.08); border-color: rgba(239, 68, 68, 0.2); color: var(--danger)">
+          <i class="fas fa-redo-alt"></i>
+          <span>Reset Database</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- ==========================================================================
+         MAIN WRAPPER PANEL
+         ========================================================================== -->
+    <main class="main-wrapper">
+      
+      <!-- Global Navigation Header -->
+      <header>
+        <div class="header-search">
+          <i class="fas fa-search"></i>
+          <input type="text" placeholder="Global search across modules..." id="global-search-input">
+        </div>
+        
+        <div class="header-actions">
+          <div class="notification-bell" onclick="App.switchTab('tab-followups')" id="header-bell-btn">
+            <i class="fas fa-bell"></i>
+            <span class="notification-badge" id="alert-badge" style="display: none;">0</span>
+          </div>
+          
+          <div class="user-profile">
+            <div class="user-avatar">SL</div>
+            <div class="user-details">
+              <span class="user-name">Sales Lead</span>
+              <span class="user-role">Freight Coordinator</span>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <!-- ==========================================================================
+           TAB CONTAINER 1: DASHBOARD
+           ========================================================================== -->
+      <section class="page-container" id="tab-dashboard">
+        <div class="section-header">
+          <div class="section-title">
+            <h1>Logistics Control Center</h1>
+            <p>Welcome back. Here is your current business pipeline, trade routes, and urgent CRM reminders.</p>
+          </div>
+          <div class="action-buttons">
+            <button class="btn btn-primary" onclick="CustomersModule.openCreateModal()" id="btn-dash-new-cust">
+              <i class="fas fa-user-plus"></i> New Client
+            </button>
+            <button class="btn btn-secondary" onclick="FollowupsModule.openCreateModal()" id="btn-dash-new-follow">
+              <i class="fas fa-calendar-plus"></i> Schedule Action
+            </button>
+          </div>
+        </div>
+
+        <!-- Dashboard KPI Matrix Grid -->
+        <div class="dashboard-grid">
+          <div class="glass-card kpi-card">
+            <div class="kpi-icon blue"><i class="fas fa-users"></i></div>
+            <div class="kpi-data">
+              <span class="kpi-label">Active Clients</span>
+              <span class="kpi-value" id="kpi-total-cust">0</span>
+              <span class="kpi-trend up"><i class="fas fa-arrow-up"></i> +12% this month</span>
+            </div>
+          </div>
+
+          <div class="glass-card kpi-card">
+            <div class="kpi-icon amber"><i class="fas fa-exclamation-triangle"></i></div>
+            <div class="kpi-data">
+              <span class="kpi-label">Urgent Follow-ups</span>
+              <span class="kpi-value" id="kpi-urgent-tasks">0</span>
+              <span class="kpi-trend down"><i class="fas fa-clock"></i> Due today/overdue</span>
+            </div>
+          </div>
+
+          <div class="glass-card kpi-card">
+            <div class="kpi-icon teal"><i class="fas fa-file-invoice-dollar"></i></div>
+            <div class="kpi-data">
+              <span class="kpi-label">Active Quotes</span>
+              <span class="kpi-value" id="kpi-active-quotes">0</span>
+              <span class="kpi-trend up"><i class="fas fa-arrow-up"></i> Rate sheets sent</span>
+            </div>
+          </div>
+
+          <div class="glass-card kpi-card">
+            <div class="kpi-icon indigo"><i class="fas fa-cubes"></i></div>
+            <div class="kpi-data">
+              <span class="kpi-label">Monthly Volume</span>
+              <span class="kpi-value" id="kpi-cargo-volume">0 TEU</span>
+              <span class="kpi-trend up"><i class="fas fa-ship"></i> Ocean & Air splits</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Main Charts Area Grid -->
+        <div class="analytics-grid">
+          
+          <!-- Freight Inquiry Sales Trends -->
+          <div class="glass-card chart-card">
+            <div class="chart-header">
+              <span class="chart-title"><i class="fas fa-chart-bar" style="margin-right: 8px; color: var(--primary);"></i>Inquiry & Pricing Pipeline</span>
+              <span class="volume-label">Last 5 Days Summary</span>
+            </div>
+            <div class="chart-wrapper">
+              <canvas id="chart-inquiries"></canvas>
+            </div>
+          </div>
+
+          <!-- Preferred Mode Splits -->
+          <div class="glass-card chart-card">
+            <div class="chart-header">
+              <span class="chart-title"><i class="fas fa-pie-chart" style="margin-right: 8px; color: var(--accent-teal);"></i>Transport Preferences</span>
+            </div>
+            <div class="chart-wrapper">
+              <canvas id="chart-modes"></canvas>
+            </div>
+          </div>
+
+        </div>
+
+        <!-- Split Grid: Trade Lanes Heat List & Urgent Tasks -->
+        <div class="analytics-grid">
+          
+          <!-- Key Trade Lanes list -->
+          <div class="glass-card chart-card">
+            <div class="chart-header">
+              <span class="chart-title"><i class="fas fa-route" style="margin-right: 8px; color: var(--success);"></i>High-Volume Trade Lanes</span>
+              <span class="volume-label">Frequent routings</span>
+            </div>
+            <div class="trade-lanes-list" id="dash-trade-lanes-list">
+              <!-- Dynamically populated -->
+            </div>
+          </div>
+
+          <!-- CRM Actions Callout -->
+          <div class="glass-card chart-card" style="min-height: 250px;">
+            <div class="chart-header">
+              <span class="chart-title"><i class="fas fa-calendar-check" style="margin-right: 8px; color: var(--warning);"></i>Reminders Timeline</span>
+              <button class="btn btn-secondary" onclick="App.switchTab('tab-followups')" style="padding: 4px 8px; font-size: 0.75rem;">View Agenda</button>
+            </div>
+            <div style="flex-grow: 1; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; color: var(--text-secondary); font-size: 0.9rem; padding: 20px;">
+              <i class="fas fa-info-circle" style="font-size: 2rem; color: var(--primary); margin-bottom: 12px;"></i>
+              <p>Review the <b>Agenda Follow-ups</b> tab to complete actions. High-priority alarms are color-marked on the interactive monthly calendar.</p>
+            </div>
+          </div>
+
+        </div>
+      </section>
+
+      <!-- ==========================================================================
+           TAB CONTAINER 2: CUSTOMERS DIRECTORY
+           ========================================================================== -->
+      <section class="page-container page-hidden" id="tab-customers">
+        <div class="section-header">
+          <div class="section-title">
+            <h1>Clients & Cargo Owners Directory</h1>
+            <p>Database of logistics importers, exporters, trade route preferences, and core profiles.</p>
+          </div>
+          <div class="action-buttons">
+            <button class="btn btn-secondary" onclick="document.getElementById('cust-import-file').click()" id="btn-cust-import">
+              <i class="fas fa-file-upload"></i> Import CSV
+            </button>
+            <input type="file" id="cust-import-file" accept=".csv" style="display:none" onchange="CustomersModule.importFromCSV(event)">
+            <button class="btn btn-secondary" onclick="CustomersModule.exportToCSV()" id="btn-cust-export">
+              <i class="fas fa-file-csv"></i> Export to CSV
+            </button>
+            <button class="btn btn-primary" onclick="CustomersModule.openCreateModal()" id="btn-cust-new">
+              <i class="fas fa-user-plus"></i> Register Cargo Owner
+            </button>
+          </div>
+        </div>
+
+        <!-- Filter Control Bar -->
+        <div class="glass-card filter-bar">
+          <div class="filter-group search-input-wrap">
+            <i class="fas fa-search"></i>
+            <input type="text" placeholder="Search by company name, contact, notes..." id="cust-search" oninput="CustomersModule.renderList()">
+          </div>
+          
+          <div class="filter-group">
+            <select class="filter-select" id="cust-filter-type" onchange="CustomersModule.renderList()">
+              <option value="">All Business Types</option>
+              <option value="Importer">Importers</option>
+              <option value="Exporter">Exporters</option>
+            </select>
+
+            <select class="filter-select" id="cust-filter-mode" onchange="CustomersModule.renderList()">
+              <option value="">All Shipping Modes</option>
+              <option value="Air">Air Freight</option>
+              <option value="Ocean FCL">Ocean FCL</option>
+              <option value="Ocean LCL">Ocean LCL (Consol.)</option>
+              <option value="Road">Road Logistics</option>
+              <option value="Rail">Rail Logistics</option>
+            </select>
+
+            <select class="filter-select" id="cust-filter-status" onchange="CustomersModule.renderList()">
+              <option value="">All CRM Statuses</option>
+              <option value="Active">Active Customers</option>
+              <option value="Lead">Lead Pipelines</option>
+              <option value="Inactive">Inactive</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Data Grid Table -->
+        <div class="glass-card" style="padding: 10px;">
+          <div class="table-responsive">
+            <table class="custom-table">
+              <thead>
+                <tr>
+                  <th>Client Company</th>
+                  <th>Role</th>
+                  <th>Preferred Mode</th>
+                  <th>Incoterms</th>
+                  <th>Primary Trade lane</th>
+                  <th>CRM Status</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="customers-table-body">
+                <!-- Populated dynamically -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==========================================================================
+           TAB CONTAINER 3: CUSTOMER DETAIL PROFILE
+           ========================================================================== -->
+      <section class="page-container page-hidden" id="tab-customer-profile">
+        <div class="section-header">
+          <button class="btn btn-secondary" onclick="App.switchTab('tab-customers')" id="btn-prof-back">
+            <i class="fas fa-arrow-left"></i> Back to Directory
+          </button>
+          
+          <div class="action-buttons">
+            <button class="btn btn-secondary" onclick="FollowupsModule.openCreateModal()" id="btn-prof-follow">
+              <i class="fas fa-calendar-plus"></i> Schedule Followup
+            </button>
+            <button class="btn btn-primary" onclick="QuotesModule.setupCalculatorListeners(); App.switchTab('tab-quotes');" id="btn-prof-calc">
+              <i class="fas fa-calculator"></i> Calculate Freight
+            </button>
+          </div>
+        </div>
+
+        <div class="profile-grid">
+          
+          <!-- Left side Contact Card -->
+          <div class="glass-card profile-card">
+            <div class="profile-large-avatar" id="prof-avatar">A</div>
+            <h2 class="profile-title" id="prof-company-name">Apex Tech Solutions</h2>
+            <span class="profile-subtitle" id="prof-contact-title">Sarah Jenkins (Importer)</span>
+            <span class="badge badge-active" id="prof-company-status">Active</span>
+            
+            <div class="profile-quick-stats">
+              <div class="quick-stat-item">
+                <span class="quick-stat-val" id="prof-stat-volume">8.5 Tons</span>
+                <span class="quick-stat-lbl">Monthly Volume</span>
+              </div>
+              <div class="quick-stat-item">
+                <span class="quick-stat-val" id="prof-stat-lanes">2</span>
+                <span class="quick-stat-lbl">Active Routings</span>
+              </div>
+            </div>
+
+            <div class="profile-contact-info">
+              <div class="contact-row">
+                <i class="fas fa-phone-alt"></i>
+                <span id="prof-phone">+1 (555) 342-9988</span>
+              </div>
+              <div class="contact-row">
+                <i class="fas fa-envelope"></i>
+                <a href="#" id="prof-email">sjenkins@apextech.com</a>
+              </div>
+              <div class="contact-row">
+                <i class="fas fa-industry"></i>
+                <span id="prof-industry">Electronics</span>
+              </div>
+              <div class="contact-row">
+                <i class="fas fa-globe"></i>
+                <span id="prof-country">Germany</span>
+              </div>
+              <div class="contact-row">
+                <i class="fas fa-network-wired"></i>
+                <span id="prof-networks">WCA Affiliate</span>
+              </div>
+              <div class="contact-row" style="align-items: flex-start;">
+                <i class="fas fa-map-marker-alt" style="margin-top: 4px;"></i>
+                <span id="prof-address">100 Innovation Way, Chicago IL</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right side logistics specs & histories -->
+          <div class="detail-panels-wrap">
+            
+            <!-- Logistics Core Settings Panel -->
+            <div class="glass-card detail-panel">
+              <div class="panel-title">
+                <span><i class="fas fa-anchor" style="margin-right: 8px; color: var(--primary);"></i>Logistics Settings & Preferences</span>
+              </div>
+              <div class="preferences-grid">
+                <div class="pref-item">
+                  <span class="pref-label">Preferred Mode</span>
+                  <span class="pref-value" id="pref-mode">Air Freight</span>
+                </div>
+                <div class="pref-item">
+                  <span class="pref-label">Primary Incoterms</span>
+                  <span class="pref-value" id="pref-incoterms">FCA (Free Carrier)</span>
+                </div>
+                <div class="pref-item form-group-full">
+                  <span class="pref-label">Customs & Handling Notes</span>
+                  <p class="pref-value" id="pref-notes" style="font-size: 0.85rem; font-weight: normal; color: var(--text-secondary); margin-top: 4px; line-height: 1.6;"></p>
+                </div>
+              </div>
+            </div>
+
+            <!-- Trade Lanes Routings -->
+            <div class="glass-card detail-panel">
+              <div class="panel-title">
+                <span><i class="fas fa-route" style="margin-right: 8px; color: var(--accent-teal);"></i>Designated Routing Lanes</span>
+              </div>
+              <div class="trade-lanes-list" id="pref-trade-lanes">
+                <!-- Populated dynamically -->
+              </div>
+            </div>
+
+            <!-- Dynamic Quote Propososals -->
+            <div class="glass-card detail-panel">
+              <div class="panel-title">
+                <span><i class="fas fa-file-invoice-dollar" style="margin-right: 8px; color: var(--warning);"></i>Recent Freight Quotes</span>
+              </div>
+              <div id="prof-quotes-list">
+                <!-- Dynamically populated -->
+              </div>
+            </div>
+
+            <!-- CRM Timeline Interaction Logs -->
+            <div class="glass-card detail-panel">
+              <div class="panel-title">
+                <span><i class="fas fa-history" style="margin-right: 8px; color: var(--success);"></i>CRM Interaction Timeline</span>
+              </div>
+              <div class="timeline" id="prof-timeline">
+                <!-- Populated dynamically -->
+              </div>
+            </div>
+
+          </div>
+        </div>
+      </section>
+
+      <!-- ==========================================================================
+           TAB CONTAINER 4: AGENDA FOLLOW-UPS
+           ========================================================================== -->
+      <section class="page-container page-hidden" id="tab-followups">
+        <div class="section-header">
+          <div class="section-title">
+            <h1>Agenda Schedules & CRM Planner</h1>
+            <p>Schedule phone calls, contracts emails, and freight rates follow-ups.</p>
+          </div>
+          <button class="btn btn-primary" onclick="FollowupsModule.openCreateModal()" id="btn-follow-new">
+            <i class="fas fa-calendar-plus"></i> Schedule Follow-up
+          </button>
+        </div>
+
+        <div class="followups-container">
+          
+          <!-- Urgency checklist agenda column -->
+          <div class="glass-card" style="padding: 24px;">
+            <div class="chart-header" style="margin-bottom: 20px;">
+              <span class="chart-title">Urgent Tasks Checklist</span>
+            </div>
+            
+            <div class="action-buttons followups-tabs" style="margin-bottom: 20px;">
+              <button class="btn btn-primary" id="tab-f-all" onclick="FollowupsModule.setFilter('all')" style="flex-grow: 1; padding: 8px 12px; font-size: 0.8rem">All Tasks</button>
+              <button class="btn btn-secondary" id="tab-f-pending" onclick="FollowupsModule.setFilter('pending')" style="flex-grow: 1; padding: 8px 12px; font-size: 0.8rem">Pending</button>
+              <button class="btn btn-secondary" id="tab-f-completed" onclick="FollowupsModule.setFilter('completed')" style="flex-grow: 1; padding: 8px 12px; font-size: 0.8rem">Completed</button>
+            </div>
+
+            <div class="tasks-list" id="followups-list">
+              <!-- Dynamically populated -->
+            </div>
+          </div>
+
+          <!-- CRM Month Calendar Grid -->
+          <div class="glass-card calendar-card">
+            <div class="chart-header">
+              <span class="chart-title" id="calendar-month-year">June 2026</span>
+              <div class="action-buttons">
+                <button class="btn-icon" onclick="FollowupsModule.prevMonth()"><i class="fas fa-chevron-left"></i></button>
+                <button class="btn-icon" onclick="FollowupsModule.nextMonth()"><i class="fas fa-chevron-right"></i></button>
+              </div>
+            </div>
+
+            <div class="calendar-grid" id="calendar-grid">
+              <!-- Generated via JS -->
+            </div>
+
+            <div style="display: flex; gap: 16px; margin-top: 24px; font-size: 0.75rem; justify-content: center; padding-top: 16px; border-top: 1px solid var(--panel-border);">
+              <span style="display: flex; align-items: center; gap: 6px;"><span class="calendar-event-dot danger" style="width: 8px; height: 8px; border-radius: 50%;"></span> Overdue</span>
+              <span style="display: flex; align-items: center; gap: 6px;"><span class="calendar-event-dot warning" style="width: 8px; height: 8px; border-radius: 50%;"></span> Due Today</span>
+              <span style="display: flex; align-items: center; gap: 6px;"><span class="calendar-event-dot primary" style="width: 8px; height: 8px; border-radius: 50%;"></span> Upcoming</span>
+              <span style="display: flex; align-items: center; gap: 6px;"><span class="calendar-event-dot success" style="width: 8px; height: 8px; border-radius: 50%;"></span> Completed Logs</span>
+            </div>
+          </div>
+
+        </div>
+      </section>
+
+      <!-- ==========================================================================
+           TAB CONTAINER 5: FREIGHT QUOTATIONS & CALCULATOR
+           ========================================================================== -->
+      <section class="page-container page-hidden" id="tab-quotes">
+        <div class="section-header">
+          <div class="section-title">
+            <h1>Freight Inquiries & Cost Estimator</h1>
+            <p>Calculate logistics cost margins, conversion weights, and log client proposals.</p>
+          </div>
+        </div>
+
+        <div class="quotes-grid">
+          
+          <!-- Pricing grid list -->
+          <div class="glass-card" style="padding: 24px; min-height: 400px;">
+            <div class="chart-header" style="margin-bottom: 20px;">
+              <span class="chart-title">Active Quotations History</span>
+            </div>
+
+            <div class="action-buttons quotes-tabs" style="margin-bottom: 20px;">
+              <button class="btn btn-primary" id="tab-q-all" onclick="QuotesModule.setFilter('all')" style="flex-grow: 1; padding: 8px 12px; font-size: 0.8rem">All Quotes</button>
+              <button class="btn btn-secondary" id="tab-q-pending" onclick="QuotesModule.setFilter('pending')" style="flex-grow: 1; padding: 8px 12px; font-size: 0.8rem">Pending</button>
+              <button class="btn btn-secondary" id="tab-q-sent" onclick="QuotesModule.setFilter('sent')" style="flex-grow: 1; padding: 8px 12px; font-size: 0.8rem">Sent proposals</button>
+              <button class="btn btn-secondary" id="tab-q-approved" onclick="QuotesModule.setFilter('approved')" style="flex-grow: 1; padding: 8px 12px; font-size: 0.8rem">Approved</button>
+            </div>
+
+            <div class="table-responsive">
+              <table class="custom-table" style="font-size: 0.85rem">
+                <thead>
+                  <tr>
+                    <th>Customer</th>
+                    <th>Mode</th>
+                    <th>Routing</th>
+                    <th>Cargo Details</th>
+                    <th>Metrics</th>
+                    <th>Quote Total</th>
+                    <th>Status</th>
+                    <th>Action</th>
+                  </tr>
+                </thead>
+                <tbody id="quotes-table-body">
+                  <!-- Populated dynamically -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Advanced Cargo Pricing Estimator -->
+          <div class="glass-card calculator-card">
+            <div class="chart-header" style="margin-bottom: 20px; border-bottom: 1px solid var(--panel-border); padding-bottom: 10px;">
+              <span class="chart-title"><i class="fas fa-calculator" style="margin-right: 8px; color: var(--accent-teal);"></i>Freight Rate Estimator</span>
+            </div>
+            
+            <form id="calc-form" onsubmit="event.preventDefault();">
+              <div class="form-grid" style="margin-bottom: 16px;">
+                <div class="form-group form-group-full">
+                  <label for="calc-cust-select">Customer Client Profile</label>
+                  <select class="form-control" id="calc-cust-select" required>
+                    <!-- Prepopulated via JS -->
+                  </select>
+                </div>
+
+                <div class="form-group">
+                  <label for="calc-origin">Origin Hub (e.g. SZX)</label>
+                  <input type="text" class="form-control" id="calc-origin" placeholder="Origin Port/Airport" required>
+                </div>
+                <div class="form-group">
+                  <label for="calc-dest">Destination Hub (e.g. ORD)</label>
+                  <input type="text" class="form-control" id="calc-dest" placeholder="Dest Port/Airport" required>
+                </div>
+
+                <div class="form-group">
+                  <label for="calc-mode">Shipping Mode</label>
+                  <select class="form-control" id="calc-mode">
+                    <option value="Air">Air Freight (1:6 Vol.)</option>
+                    <option value="Ocean FCL">Ocean FCL (Flat Rate)</option>
+                    <option value="Ocean LCL">Ocean LCL (1:1 W/M)</option>
+                    <option value="Road">Road Logistics</option>
+                    <option value="Rail">Rail Logistics</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label for="calc-desc">Cargo Type / Commodity</label>
+                  <input type="text" class="form-control" id="calc-desc" placeholder="e.g. Lithium Batteries" required>
+                </div>
+
+                <div class="form-group">
+                  <label for="calc-weight">Gross Weight (KG)</label>
+                  <input type="number" class="form-control" id="calc-weight" value="1000" min="1" required>
+                </div>
+                <div class="form-group">
+                  <label for="calc-volume">Total Volume (CBM)</label>
+                  <input type="number" class="form-control" id="calc-volume" value="3.5" step="0.1" min="0.1" required>
+                </div>
+
+                <div class="form-group">
+                  <label for="calc-rate">Base Freight Rate ($)</label>
+                  <input type="number" class="form-control" id="calc-rate" value="2.80" step="0.05" min="0" required>
+                </div>
+                <div class="form-group">
+                  <label for="calc-local">Origin & Local Surcharges ($)</label>
+                  <input type="number" class="form-control" id="calc-local" value="350" min="0" required>
+                </div>
+
+                <div class="form-group form-group-full">
+                  <label for="calc-markup">Sales Markup Target (%)</label>
+                  <input type="number" class="form-control" id="calc-markup" value="15" min="0" required>
+                </div>
+              </div>
+
+              <!-- Output Results Grid panel -->
+              <div class="calc-result-panel">
+                <div class="result-row">
+                  <span class="result-lbl" id="calc-res-weight-lbl">Chargeable Weight (KG)</span>
+                  <span class="result-val" id="calc-res-weight-val">1,000 KG</span>
+                </div>
+                <div class="result-row">
+                  <span class="result-lbl">Base Net Cost</span>
+                  <span class="result-val" id="calc-res-base">$3,150.00</span>
+                </div>
+                <div class="result-row">
+                  <span class="result-lbl">Target Sales Margin</span>
+                  <span class="result-val" style="color: var(--success)" id="calc-res-profit">$472.50 (15%)</span>
+                </div>
+                <div class="result-row" style="border-top: 1px solid var(--panel-border); padding-top: 12px; margin-top: 6px;">
+                  <span class="result-lbl" style="font-weight: 700;">Client Quoted Price</span>
+                  <span class="result-val highlight" id="calc-res-total">$3,622.50</span>
+                </div>
+              </div>
+
+              <button class="btn btn-primary" onclick="QuotesModule.saveQuoteFromCalculator()" style="width: 100%; margin-top: 20px;" id="btn-calc-save">
+                <i class="fas fa-file-signature"></i> Save & Email Freight Proposal
+              </button>
+            </form>
+          </div>
+
+        </div>
+      </section>
+
+      <!-- ==========================================================================
+           TAB CONTAINER 6: USER ADMINISTRATION
+           ========================================================================== -->
+      <section class="page-container page-hidden" id="tab-users">
+        <div class="section-header">
+          <div class="section-title">
+            <h1>User Management Control Terminal</h1>
+            <p>Configure credentials, suspend accounts, and map role permission privileges.</p>
+          </div>
+          <button class="btn btn-primary" onclick="UsersModule.openCreateModal()" id="btn-user-new">
+            <i class="fas fa-user-plus"></i> Register CRM User
+          </button>
+        </div>
+
+        <!-- Data Grid Table -->
+        <div class="glass-card" style="padding: 10px;">
+          <div class="table-responsive">
+            <table class="custom-table">
+              <thead>
+                <tr>
+                  <th>Operator details</th>
+                  <th>Role Level</th>
+                  <th>Account Status</th>
+                  <th>Granted Privileges</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="users-table-body">
+                <!-- Populated dynamically -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- ==========================================================================
+       MODAL 1: ADD/EDIT CUSTOMER MODAL
+       ========================================================================== -->
+  <div class="modal-overlay" id="customer-modal">
+    <div class="modal-content glass-card">
+      <div class="modal-header">
+        <h2 class="modal-title" id="cust-modal-title">Register Cargo Owner</h2>
+        <button class="modal-close" onclick="App.closeModal('customer-modal')"><i class="fas fa-times"></i></button>
+      </div>
+      
+      <form id="cust-form" onsubmit="event.preventDefault();">
+        <input type="hidden" id="cust-id">
+        
+        <div class="form-grid">
+          <div class="form-group form-group-full">
+            <label for="cust-company">Company Business Name *</label>
+            <input type="text" class="form-control" id="cust-company" placeholder="e.g. Trans-Pacific Logistics Ltd" required>
+          </div>
+          
+          <div class="form-group">
+            <label for="cust-contact">Primary Contact Name *</label>
+            <input type="text" class="form-control" id="cust-contact" placeholder="First and last name" required>
+          </div>
+          <div class="form-group">
+            <label for="cust-email">Contact Corporate Email *</label>
+            <input type="email" class="form-control" id="cust-email" placeholder="e.g. shipping@client.com" required>
+          </div>
+
+          <div class="form-group">
+            <label for="cust-phone">Phone / WhatsApp Line</label>
+            <input type="text" class="form-control" id="cust-phone" placeholder="Include country code">
+          </div>
+          <div class="form-group">
+            <label for="cust-type">Client Role</label>
+            <select class="form-control" id="cust-type">
+              <option value="Importer">Importer (Consignee)</option>
+              <option value="Exporter">Exporter (Shipper)</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="cust-mode">Standard Transport Mode</label>
+            <select class="form-control" id="cust-mode">
+              <option value="Ocean FCL">Ocean FCL (Full Container)</option>
+              <option value="Ocean LCL">Ocean LCL (Consolidation)</option>
+              <option value="Air">Air Freight</option>
+              <option value="Road">Road Logistics</option>
+              <option value="Rail">Rail Logistics</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="cust-incoterms">Preferred Incoterms</label>
+            <select class="form-control" id="cust-incoterms">
+              <option value="FOB">FOB (Free On Board)</option>
+              <option value="EXW">EXW (Ex Works)</option>
+              <option value="CIF">CIF (Cost, Insurance & Freight)</option>
+              <option value="DDP">DDP (Delivered Duty Paid)</option>
+              <option value="FCA">FCA (Free Carrier)</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="cust-volume">Est. Cargo Volume (Monthly)</label>
+            <input type="text" class="form-control" id="cust-volume" placeholder="e.g. 15 TEUs, 40 Tons">
+          </div>
+          <div class="form-group">
+            <label for="cust-industry">Industry Sector</label>
+            <input type="text" class="form-control" id="cust-industry" placeholder="e.g. Electronics, Retail">
+          </div>
+          <div class="form-group">
+            <label for="cust-country">Country</label>
+            <input type="text" class="form-control" id="cust-country" placeholder="e.g. Germany, India, USA">
+          </div>
+          <div class="form-group">
+            <label for="cust-networks">Affiliated Logistics Networks</label>
+            <input type="text" class="form-control" id="cust-networks" placeholder="e.g. WCA, FIATA, JCtrans">
+          </div>
+
+          <div class="form-group form-group-full">
+            <label for="cust-address">Office Headquarters Address</label>
+            <input type="text" class="form-control" id="cust-address" placeholder="Full street address, city, zip code">
+          </div>
+
+          <!-- Dynamic Trade Route Selector -->
+          <div class="form-group form-group-full">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+              <label>Trade Lane Route Routings (Origin → Destination)</label>
+              <button type="button" class="btn btn-secondary" style="padding: 4px 10px; font-size: 0.75rem" onclick="CustomersModule.addLaneInput()">+ Add Route</button>
+            </div>
+            <div id="lane-inputs-container">
+              <!-- Dynamically populated lanes inputs -->
+            </div>
+          </div>
+
+          <div class="form-group form-group-full">
+            <label for="cust-notes">Handling Requirements & Cargo Specs</label>
+            <textarea class="form-control" id="cust-notes" rows="3" placeholder="e.g. Reefers require constant monitoring, pallet stack height constraints, direct flights only..."></textarea>
+          </div>
+
+          <div class="form-group">
+            <label for="cust-status">CRM Status</label>
+            <select class="form-control" id="cust-status">
+              <option value="Lead">Sales Lead / Warm pipeline</option>
+              <option value="Active">Active Consigning Client</option>
+              <option value="Inactive">On Hold / Inactive</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" onclick="App.closeModal('customer-modal')">Discard</button>
+          <button type="button" class="btn btn-primary" onclick="CustomersModule.saveCustomer()" id="btn-cust-save-action">Save Customer</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==========================================================================
+       MODAL 2: ADD/EDIT FOLLOW-UP MODAL
+       ========================================================================== -->
+  <div class="modal-overlay" id="followup-modal">
+    <div class="modal-content glass-card" style="max-width: 500px;">
+      <div class="modal-header">
+        <h2 class="modal-title" id="follow-modal-title">Schedule CRM Follow-Up</h2>
+        <button class="modal-close" onclick="App.closeModal('followup-modal')"><i class="fas fa-times"></i></button>
+      </div>
+
+      <form id="follow-form" onsubmit="event.preventDefault();">
+        <input type="hidden" id="follow-id">
+
+        <div class="form-grid" style="grid-template-columns: 1fr;">
+          <div class="form-group">
+            <label for="follow-cust-select">Select Customer Client *</label>
+            <select class="form-control" id="follow-cust-select" required>
+              <!-- Prepopulated via JS -->
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="follow-title">CRM Task Action *</label>
+            <input type="text" class="form-control" id="follow-title" placeholder="e.g. Ocean rates follow up, Booking confirmation call" required>
+          </div>
+
+          <div class="form-group">
+            <label for="follow-type">Interaction Channel</label>
+            <select class="form-control" id="follow-type">
+              <option value="Phone Call">Phone Call / WhatsApp</option>
+              <option value="Email">Email Communication</option>
+              <option value="Meeting">Direct Meeting</option>
+              <option value="Freight Quote">Freight Quote Follow-up</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="follow-date">Target Follow-Up Date *</label>
+            <input type="date" class="form-control" id="follow-date" required>
+          </div>
+
+          <div class="form-group">
+            <label for="follow-notes">Discussion agenda & shipping files details</label>
+            <textarea class="form-control" id="follow-notes" rows="3" placeholder="Confirm shipping slots availability, container positioning, air rates grids review notes..."></textarea>
+          </div>
+
+          <div class="form-group">
+            <label for="follow-status">CRM Status</label>
+            <select class="form-control" id="follow-status">
+              <option value="Pending">Pending Action Schedule</option>
+              <option value="Completed">Completed Task logs</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" onclick="App.closeModal('followup-modal')">Discard</button>
+          <button type="button" class="btn btn-primary" onclick="FollowupsModule.saveFollowup()" id="btn-follow-save-action">Log Schedule</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==========================================================================
+       MODAL 3: MODIFY QUOTE MODAL
+       ========================================================================== -->
+  <div class="modal-overlay" id="quote-modal">
+    <div class="modal-content glass-card" style="max-width: 500px;">
+      <div class="modal-header">
+        <h2 class="modal-title" id="q-modal-title">Modify Quote Status</h2>
+        <button class="modal-close" onclick="App.closeModal('quote-modal')"><i class="fas fa-times"></i></button>
+      </div>
+
+      <form id="q-form" onsubmit="event.preventDefault();">
+        <input type="hidden" id="q-id">
+
+        <div class="form-grid" style="grid-template-columns: 1fr;">
+          <div class="form-group">
+            <label for="q-cust-select">Customer Client Profile</label>
+            <select class="form-control" id="q-cust-select" disabled>
+              <!-- Prepopulated via JS -->
+            </select>
+          </div>
+
+          <div class="form-group">
+            <div class="form-row-three" style="grid-template-columns: 1fr 1fr;">
+              <div>
+                <label>Origin</label>
+                <input type="text" class="form-control" id="q-origin" readonly>
+              </div>
+              <div>
+                <label>Destination</label>
+                <input type="text" class="form-control" id="q-dest" readonly>
+              </div>
+            </div>
+          </div>
+
+          <div class="form-row-three" style="grid-template-columns: 1fr 1.5fr;">
+            <div>
+              <label>Shipping Mode</label>
+              <input type="text" class="form-control" id="q-mode" readonly>
+            </div>
+            <div>
+              <label>Gross Weight (KG)</label>
+              <input type="number" class="form-control" id="q-weight" readonly>
+            </div>
+          </div>
+
+          <div class="form-row-three" style="grid-template-columns: 1fr 1.5fr;">
+            <div>
+              <label>Volume (CBM)</label>
+              <input type="number" class="form-control" id="q-volume" readonly>
+            </div>
+            <div>
+              <label>Total Price Quote ($)</label>
+              <input type="number" class="form-control" id="q-price" step="0.01" required>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="q-desc">Cargo Type / Commodity</label>
+            <input type="text" class="form-control" id="q-desc" readonly>
+          </div>
+
+          <div class="form-group">
+            <label for="q-status">Inquiry Proposals Status</label>
+            <select class="form-control" id="q-status">
+              <option value="Pending">Pending (Rate Verification)</option>
+              <option value="Sent">Sent (Client reviewing)</option>
+              <option value="Approved">Approved (Booked Freight!)</option>
+              <option value="Rejected">Rejected</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" onclick="App.closeModal('quote-modal')">Discard</button>
+          <button type="button" class="btn btn-primary" onclick="QuotesModule.saveQuote()" id="btn-q-save-action">Update Quote</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==========================================================================
+       MODAL 4: ADD/EDIT USER MODAL
+       ========================================================================== -->
+  <div class="modal-overlay" id="user-modal">
+    <div class="modal-content glass-card" style="max-width: 550px;">
+      <div class="modal-header">
+        <h2 class="modal-title" id="user-modal-title">Register System User</h2>
+        <button class="modal-close" onclick="App.closeModal('user-modal')"><i class="fas fa-times"></i></button>
+      </div>
+
+      <form id="user-form" onsubmit="event.preventDefault();">
+        <div class="form-grid" style="grid-template-columns: 1fr 1fr;">
+          <div class="form-group">
+            <label for="user-username">Username ID *</label>
+            <input type="text" class="form-control" id="user-username" placeholder="e.g. shippinglead" required>
+          </div>
+          <div class="form-group">
+            <label for="user-fullname">Operator Full Name *</label>
+            <input type="text" class="form-control" id="user-fullname" placeholder="First and last name" required>
+          </div>
+
+          <div class="form-group">
+            <label for="user-password">Credentials Password *</label>
+            <input type="text" class="form-control" id="user-password" placeholder="Min. 6 characters" required>
+          </div>
+          <div class="form-group">
+            <label for="user-role">Role Hierarchy</label>
+            <select class="form-control" id="user-role" onchange="UsersModule.applyRoleDefaults()">
+              <option value="Agent">Agent (Read-Only Portal)</option>
+              <option value="Sales Coordinator">Sales Coordinator (Clients & Quotes)</option>
+              <option value="Admin">Admin (Full Control Access)</option>
+            </select>
+          </div>
+
+          <div class="form-group form-group-full">
+            <label for="user-status">Account Status</label>
+            <select class="form-control" id="user-status">
+              <option value="Active">Active Account</option>
+              <option value="Suspended">Suspended / Deactivated</option>
+            </select>
+          </div>
+
+          <!-- Granular Permissions Grid checkboxes -->
+          <div class="form-group form-group-full" style="margin-top: 10px;">
+            <label>Custom Granted Access Privileges</label>
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 8px; padding: 16px; background: rgba(255,255,255,0.02); border: 1px solid var(--panel-border); border-radius: var(--border-radius-md);">
+              <label style="display: flex; align-items: center; gap: 8px; text-transform: none; font-size: 0.8rem; font-weight: normal; cursor: pointer;">
+                <input type="checkbox" class="perm-checkbox" value="clients_read"> View Clients Directory
+              </label>
+              <label style="display: flex; align-items: center; gap: 8px; text-transform: none; font-size: 0.8rem; font-weight: normal; cursor: pointer;">
+                <input type="checkbox" class="perm-checkbox" value="clients_write"> Register/Edit Clients
+              </label>
+              <label style="display: flex; align-items: center; gap: 8px; text-transform: none; font-size: 0.8rem; font-weight: normal; cursor: pointer;">
+                <input type="checkbox" class="perm-checkbox" value="quotes_read"> View Freight Quotes
+              </label>
+              <label style="display: flex; align-items: center; gap: 8px; text-transform: none; font-size: 0.8rem; font-weight: normal; cursor: pointer;">
+                <input type="checkbox" class="perm-checkbox" value="quotes_write"> Calculate/Save Quotes
+              </label>
+              <label style="display: flex; align-items: center; gap: 8px; text-transform: none; font-size: 0.8rem; font-weight: normal; cursor: pointer;">
+                <input type="checkbox" class="perm-checkbox" value="followups_read"> View Agenda Timeline
+              </label>
+              <label style="display: flex; align-items: center; gap: 8px; text-transform: none; font-size: 0.8rem; font-weight: normal; cursor: pointer;">
+                <input type="checkbox" class="perm-checkbox" value="followups_write"> Schedule/Log Followups
+              </label>
+              <label style="display: flex; align-items: center; gap: 8px; text-transform: none; font-size: 0.8rem; font-weight: normal; cursor: pointer; grid-column: span 2; border-top: 1px solid var(--panel-border); padding-top: 8px; margin-top: 4px;">
+                <input type="checkbox" class="perm-checkbox" value="admin_access"> Grant Administrative Controls
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" onclick="App.closeModal('user-modal')">Cancel</button>
+          <button type="button" class="btn btn-primary" onclick="UsersModule.saveUser()" id="btn-user-save-action">Save Account</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Full-Page Login Screen Overlay Gate -->
+  <div id="login-screen-overlay" style="display: none; position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: linear-gradient(135deg, var(--bg-gradient-start) 0%, var(--bg-gradient-end) 100%); z-index: 99999; align-items: center; justify-content: center; padding: 20px;">
+    <div class="glass-card" style="width: 100%; max-width: 420px; padding: 40px; text-align: center; border-radius: var(--border-radius-lg); box-shadow: var(--shadow-premium);">
+      <div class="logo-icon" style="width: 60px; height: 60px; font-size: 28px; margin: 0 auto 20px auto;">
+        <i class="fas fa-cubes"></i>
+      </div>
+      <h1 style="font-size: 1.8rem; font-weight: 700; margin-bottom: 6px; font-family: var(--font-title); background: linear-gradient(135deg, #fff 30%, #a5b4fc 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">PRINCE'S CRM</h1>
+      <p style="color: var(--text-secondary); font-size: 0.85rem; margin-bottom: 30px;">Logistics Customer & CRM Portal</p>
+      
+      <form onsubmit="event.preventDefault(); App.login();">
+        <div class="form-group" style="text-align: left; margin-bottom: 20px;">
+          <label for="login-username">Username</label>
+          <input type="text" class="form-control" id="login-username" placeholder="Enter username (e.g. admin)" required style="padding: 12px 16px;">
+        </div>
+        
+        <div class="form-group" style="text-align: left; margin-bottom: 30px;">
+          <label for="login-password">Password</label>
+          <input type="password" class="form-control" id="login-password" placeholder="Enter password" required style="padding: 12px 16px;">
+        </div>
+        
+        <button type="submit" class="btn btn-primary" style="width: 100%; padding: 12px; justify-content: center; font-size: 0.95rem;">
+          <i class="fas fa-sign-in-alt"></i> Access CRM Terminal
+        </button>
+      </form>
+      
+      <div style="margin-top: 30px; padding-top: 20px; border-top: 1px solid var(--panel-border); text-align: left; font-size: 0.72rem; color: var(--text-muted); line-height: 1.5;">
+        <span style="font-weight: 600; color: var(--text-secondary); display: block; margin-bottom: 8px;">Demo Sandbox Accounts (Free Tool):</span>
+        <span style="display: block; margin-bottom: 4px;">🔐 <b>Admin Panel:</b> username <code>admin</code> / password <code>password</code></span>
+        <span style="display: block; margin-bottom: 4px;">💼 <b>Sales Manager:</b> username <code>sales</code> / password <code>password</code></span>
+        <span style="display: block;">📦 <b>Operator / Agent:</b> username <code>agent</code> / password <code>password</code></span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==========================================================================
+       JAVASCRIPT MODULE IMPORTS
+       ========================================================================== -->
+  <script src="js/storage.js"></script>
+  <script src="js/customers.js"></script>
+  <script src="js/followups.js"></script>
+  <script src="js/quotes.js"></script>
+  <script src="js/users.js"></script>
+  <script src="js/app.js"></script>
+
+  <!-- PWA Service Worker Registration -->
+  <script>
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('sw.js')
+          .then(reg => console.log('Service Worker registered successfully!', reg.scope))
+          .catch(err => console.error('Service Worker registration failed:', err));
+      });
+    }
+  </script>
+</body>
+</html>
